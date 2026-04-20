@@ -1,0 +1,123 @@
+<!-- Filters -->
+<div class="card p-5 mb-6">
+  <form action="/doctor/appointments" method="GET" class="flex flex-wrap gap-3 items-end">
+    <div>
+      <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Status</label>
+      <select name="status" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none">
+        <option value="">All</option>
+        <% ['pending','approved','rejected','completed','cancelled'].forEach(s => { %>
+          <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase() + s.slice(1) %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Date</label>
+      <input type="date" name="date" value="<%= filters.date || '' %>"
+        class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none"/>
+    </div>
+    <button type="submit" class="px-5 py-2.5 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700 transition">Filter</button>
+    <a href="/doctor/appointments" class="px-5 py-2.5 border border-slate-200 text-slate-600 text-sm font-medium rounded-xl hover:bg-slate-50 transition">Clear</a>
+  </form>
+</div>
+
+<div class="space-y-4">
+  <% if (appointments.length === 0) { %>
+    <div class="card p-12 text-center">
+      <div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      </div>
+      <p class="text-slate-600 font-medium">No appointments found</p>
+    </div>
+  <% } %>
+
+  <% appointments.forEach(appt => { %>
+    <div class="card p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center text-green-700 font-bold text-lg">
+            <%= appt.patientId ? appt.patientId.name.charAt(0).toUpperCase() : 'P' %>
+          </div>
+          <div>
+            <h3 class="font-semibold text-slate-800"><%= appt.patientId ? appt.patientId.name : 'Unknown' %></h3>
+            <p class="text-sm text-slate-500"><%= appt.patientId ? appt.patientId.email : '' %> | <%= appt.patientId ? appt.patientId.phone || 'No phone' : '' %></p>
+            <div class="flex items-center gap-3 mt-1">
+              <span class="text-xs text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full font-medium">📅 <%= appt.date %> at <%= appt.time %></span>
+              <% if (appt.nurseId && appt.nurseId.userId) { %>
+                <span class="text-xs text-purple-600 bg-purple-50 px-2.5 py-0.5 rounded-full font-medium">👩‍⚕️ Nurse: <%= appt.nurseId.userId.name %></span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+        <span class="text-xs px-3 py-1.5 rounded-full font-semibold badge-<%= appt.status %> flex-shrink-0">
+          <%= appt.status.charAt(0).toUpperCase() + appt.status.slice(1) %>
+        </span>
+      </div>
+
+      <div class="mt-4 p-3 bg-slate-50 rounded-xl">
+        <p class="text-xs font-semibold text-slate-500 mb-1">Reason for Visit</p>
+        <p class="text-sm text-slate-700"><%= appt.reason %></p>
+      </div>
+
+      <% if (appt.rejectionReason) { %>
+        <div class="mt-3 p-3 bg-red-50 rounded-xl">
+          <p class="text-xs font-semibold text-red-500 mb-1">Rejection Reason</p>
+          <p class="text-sm text-red-700"><%= appt.rejectionReason %></p>
+        </div>
+      <% } %>
+
+      <!-- Actions -->
+      <% if (appt.status === 'pending') { %>
+        <div class="mt-4 flex gap-3 flex-wrap">
+          <form action="/doctor/appointments/<%= appt._id %>/approve" method="POST" class="flex gap-2 items-end">
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">Doctor notes (optional)</label>
+              <input type="text" name="doctorNotes" placeholder="Add notes for the patient..."
+                class="px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:border-green-400 w-64"/>
+            </div>
+            <button type="submit" class="px-5 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition">
+              ✓ Approve
+            </button>
+          </form>
+          <form action="/doctor/appointments/<%= appt._id %>/reject" method="POST" class="flex gap-2 items-end">
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">Reason for rejection</label>
+              <input type="text" name="rejectionReason" placeholder="Briefly explain..."
+                class="px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:border-red-400 w-48"/>
+            </div>
+            <button type="submit" class="px-5 py-2 bg-red-500 text-white text-sm font-medium rounded-lg hover:bg-red-600 transition">
+              ✗ Reject
+            </button>
+          </form>
+        </div>
+      <% } else if (appt.status === 'approved') { %>
+        <div class="mt-4 flex gap-3 items-end">
+          <form action="/doctor/appointments/<%= appt._id %>/complete" method="POST" class="flex gap-2 items-end">
+            <div>
+              <label class="block text-xs text-slate-500 mb-1">Consultation notes</label>
+              <input type="text" name="doctorNotes" value="<%= appt.doctorNotes || '' %>" placeholder="Add consultation notes..."
+                class="px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:border-blue-400 w-64"/>
+            </div>
+            <button type="submit" class="px-5 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition">
+              Mark Complete
+            </button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  <% }) %>
+
+  <!-- Pagination -->
+  <% if (pagination.totalPages > 1) { %>
+    <div class="card px-6 py-4 flex items-center justify-between">
+      <p class="text-xs text-slate-500"><%= pagination.total %> total appointments</p>
+      <div class="flex gap-2">
+        <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+          <a href="?page=<%= i %><%= filters.status ? '&status='+filters.status : '' %>"
+             class="w-8 h-8 flex items-center justify-center rounded-lg text-xs font-medium <%= pagination.page === i ? 'bg-green-600 text-white' : 'border border-slate-200 text-slate-600 hover:bg-slate-50' %> transition">
+            <%= i %>
+          </a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+</div>

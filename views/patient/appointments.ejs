@@ -1,0 +1,108 @@
+<!-- Filters -->
+<div class="card p-5 mb-6">
+  <form action="/patient/appointments" method="GET" class="flex flex-wrap gap-3 items-end">
+    <div>
+      <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Status</label>
+      <select name="status" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-400 transition">
+        <option value="">All Statuses</option>
+        <% ['pending','approved','rejected','cancelled','completed'].forEach(s => { %>
+          <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase() + s.slice(1) %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Date</label>
+      <input type="date" name="date" value="<%= filters.date || '' %>"
+        class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-400 transition"/>
+    </div>
+    <button type="submit" class="px-5 py-2.5 bg-sky-600 text-white text-sm font-medium rounded-xl hover:bg-sky-700 transition">Filter</button>
+    <a href="/patient/appointments" class="px-5 py-2.5 border border-slate-200 text-slate-600 text-sm font-medium rounded-xl hover:bg-slate-50 transition">Clear</a>
+    <a href="/patient/doctors" class="ml-auto px-5 py-2.5 bg-slate-800 text-white text-sm font-medium rounded-xl hover:bg-slate-700 transition">+ New Appointment</a>
+  </form>
+</div>
+
+<div class="card overflow-hidden">
+  <% if (appointments.length === 0) { %>
+    <div class="p-12 text-center">
+      <div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      </div>
+      <p class="text-slate-600 font-medium">No appointments found</p>
+      <a href="/patient/doctors" class="text-sky-600 text-sm hover:underline mt-1 block">Book your first appointment</a>
+    </div>
+  <% } else { %>
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-slate-50 border-b border-slate-100">
+          <th class="text-left px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Doctor</th>
+          <th class="text-left px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Date & Time</th>
+          <th class="text-left px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Reason</th>
+          <th class="text-left px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Nurse</th>
+          <th class="text-left px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
+          <th class="text-left px-6 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-50">
+        <% appointments.forEach(appt => { %>
+          <tr class="hover:bg-slate-50/50 transition">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-sky-100 flex items-center justify-center text-sky-700 font-semibold text-xs">
+                  <%= appt.doctorId && appt.doctorId.userId ? appt.doctorId.userId.name.charAt(0) : 'D' %>
+                </div>
+                <div>
+                  <div class="font-medium text-slate-800">Dr. <%= appt.doctorId && appt.doctorId.userId ? appt.doctorId.userId.name : 'Unknown' %></div>
+                  <div class="text-xs text-slate-400"><%= appt.doctorId ? appt.doctorId.specialization : '' %></div>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4">
+              <div class="font-medium text-slate-700"><%= appt.date %></div>
+              <div class="text-xs text-slate-400"><%= appt.time %></div>
+            </td>
+            <td class="px-6 py-4">
+              <div class="text-slate-600 max-w-[150px] truncate"><%= appt.reason %></div>
+            </td>
+            <td class="px-6 py-4">
+              <% if (appt.nurseId && appt.nurseId.userId) { %>
+                <span class="text-slate-700 text-xs"><%= appt.nurseId.userId.name %></span>
+              <% } else { %>
+                <span class="text-slate-400 text-xs">—</span>
+              <% } %>
+            </td>
+            <td class="px-6 py-4">
+              <span class="text-xs px-2.5 py-1 rounded-full font-medium badge-<%= appt.status %>">
+                <%= appt.status.charAt(0).toUpperCase() + appt.status.slice(1) %>
+              </span>
+            </td>
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-2">
+                <a href="/appointments/<%= appt._id %>" class="text-xs text-sky-600 hover:underline">View</a>
+                <% if (['pending','approved'].includes(appt.status)) { %>
+                  <form action="/patient/appointments/<%= appt._id %>/cancel" method="POST" onsubmit="return confirm('Cancel this appointment?')">
+                    <button type="submit" class="text-xs text-red-500 hover:underline">Cancel</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <% if (pagination.totalPages > 1) { %>
+      <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between">
+        <p class="text-xs text-slate-500">Showing <%= appointments.length %> of <%= pagination.total %> appointments</p>
+        <div class="flex gap-2">
+          <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+            <a href="?page=<%= i %><%= filters.status ? '&status='+filters.status : '' %><%= filters.date ? '&date='+filters.date : '' %>"
+               class="w-8 h-8 flex items-center justify-center rounded-lg text-xs font-medium <%= pagination.page === i ? 'bg-sky-600 text-white' : 'border border-slate-200 text-slate-600 hover:bg-slate-50' %> transition">
+              <%= i %>
+            </a>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  <% } %>
+</div>

@@ -1,0 +1,97 @@
+<div class="max-w-3xl">
+  <!-- Doctor Info Card -->
+  <div class="card p-6 mb-6">
+    <div class="flex items-center gap-5">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-white font-bold text-2xl flex-shrink-0">
+        <%= doctor.userId ? doctor.userId.name.charAt(0).toUpperCase() : 'D' %>
+      </div>
+      <div>
+        <h2 class="text-xl font-display text-slate-800">Dr. <%= doctor.userId ? doctor.userId.name : 'Unknown' %></h2>
+        <p class="text-sky-600 font-medium text-sm"><%= doctor.specialization %></p>
+        <% if (doctor.qualification) { %><p class="text-slate-500 text-sm"><%= doctor.qualification %></p><% } %>
+      </div>
+      <div class="ml-auto text-right">
+        <div class="text-lg font-semibold text-emerald-600">₹<%= doctor.consultationFee %></div>
+        <div class="text-xs text-slate-400">Consultation fee</div>
+      </div>
+    </div>
+  </div>
+
+  <% if (availableSlots.length === 0) { %>
+    <div class="card p-10 text-center">
+      <div class="w-14 h-14 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <p class="font-medium text-slate-700">No Available Slots</p>
+      <p class="text-slate-400 text-sm mt-1">This doctor has no open time slots at the moment.</p>
+      <a href="/patient/doctors" class="inline-block mt-4 px-5 py-2.5 bg-sky-600 text-white text-sm font-medium rounded-xl hover:bg-sky-700 transition">
+        Find Another Doctor
+      </a>
+    </div>
+  <% } else { %>
+    <div class="card p-6">
+      <h3 class="font-semibold text-slate-800 mb-1">Book an Appointment</h3>
+      <p class="text-slate-500 text-sm mb-6">Select a date and time slot below</p>
+
+      <form action="/patient/appointments/book" method="POST">
+        <input type="hidden" name="doctorId" value="<%= doctor._id %>"/>
+
+        <!-- Group slots by date -->
+        <% 
+          const grouped = {};
+          availableSlots.forEach(slot => {
+            if (!grouped[slot.date]) grouped[slot.date] = [];
+            grouped[slot.date].push(slot);
+          });
+        %>
+
+        <div class="space-y-5 mb-6">
+          <% Object.keys(grouped).forEach(date => { %>
+            <div>
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+                <%= new Date(date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <% grouped[date].forEach(slot => { %>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="slotSelect" value="<%= date %>|<%= slot.time %>" class="sr-only peer"
+                      onchange="document.getElementById('dateInput').value='<%= date %>'; document.getElementById('timeInput').value='<%= slot.time %>'"/>
+                    <div class="px-4 py-2 border border-slate-200 rounded-xl text-sm text-slate-700 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 hover:border-sky-300 transition font-medium">
+                      <%= slot.time %>
+                    </div>
+                  </label>
+                <% }) %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+
+        <input type="hidden" id="dateInput" name="date" required/>
+        <input type="hidden" id="timeInput" name="time" required/>
+
+        <div class="mb-5">
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Reason for Visit <span class="text-red-400">*</span></label>
+          <textarea name="reason" rows="3" required placeholder="Describe your symptoms or reason for the appointment..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-700 placeholder-slate-400 focus:border-sky-400 transition outline-none resize-none"></textarea>
+        </div>
+
+        <button type="submit" onclick="return validateForm()"
+          class="w-full py-3 bg-sky-600 text-white font-medium rounded-xl hover:bg-sky-700 transition text-sm shadow-md shadow-sky-200">
+          Confirm Appointment Request
+        </button>
+      </form>
+    </div>
+  <% } %>
+</div>
+
+<script>
+function validateForm() {
+  const date = document.getElementById('dateInput').value;
+  const time = document.getElementById('timeInput').value;
+  if (!date || !time) {
+    alert('Please select a time slot first');
+    return false;
+  }
+  return true;
+}
+</script>

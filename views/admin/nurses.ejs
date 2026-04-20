@@ -1,0 +1,35 @@
+<div class="flex items-center justify-between mb-6">
+  <p class="text-slate-500 text-sm"><%= nurses.length %> nurses in the system</p>
+  <a href="/admin/users/add" class="px-5 py-2.5 bg-slate-900 text-white text-sm font-medium rounded-xl hover:bg-slate-800 transition">+ Add Nurse</a>
+</div>
+
+<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+  <% if (nurses.length === 0) { %>
+    <div class="col-span-3 card p-12 text-center text-slate-400 text-sm">No nurses found</div>
+  <% } %>
+  <% nurses.forEach(nurse => { %>
+    <div class="card p-6">
+      <div class="flex items-start gap-4 mb-4">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-400 to-violet-500 flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+          <%= nurse.userId ? nurse.userId.name.charAt(0).toUpperCase() : 'N' %>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h3 class="font-semibold text-slate-800 truncate"><%= nurse.userId ? nurse.userId.name : 'Unknown' %></h3>
+          <p class="text-sm text-purple-600 font-medium capitalize"><%= nurse.shift %> shift</p>
+          <p class="text-xs text-slate-400"><%= nurse.department || 'No department' %></p>
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded-full font-medium <%= nurse.userId && nurse.userId.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600' %>">
+          <%= nurse.userId && nurse.userId.isActive ? 'Active' : 'Inactive' %>
+        </span>
+      </div>
+      <div class="space-y-1.5 text-xs text-slate-500 mb-4">
+        <div><span class="font-medium text-slate-600">Email:</span> <%= nurse.userId ? nurse.userId.email : '' %></div>
+        <div><span class="font-medium text-slate-600">Phone:</span> <%= nurse.userId && nurse.userId.phone ? nurse.userId.phone : 'N/A' %></div>
+        <div><span class="font-medium text-slate-600">Total Assigned:</span> <%= nurse.assignedAppointments ? nurse.assignedAppointments.length : 0 %> appointments</div>
+      </div>
+      <% if (nurse.userId) { %>
+        <a href="/admin/users/<%= nurse.userId._id %>/edit" class="text-xs text-amber-600 hover:underline font-medium">Edit Profile →</a>
+      <% } %>
+    </div>
+  <% }) %>
+</div>

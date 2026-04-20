@@ -1,0 +1,133 @@
+<div class="w-full max-w-lg">
+  <div class="text-center mb-8">
+    <a href="/" class="inline-flex items-center gap-3 mb-4">
+      <div class="w-12 h-12 rounded-2xl bg-sky-500 flex items-center justify-center text-white font-bold text-2xl shadow-lg shadow-sky-200">+</div>
+      <span class="font-display text-2xl text-slate-800">HARMS</span>
+    </a>
+    <h2 class="text-2xl font-display text-slate-800">Create Account</h2>
+    <p class="text-slate-500 text-sm mt-1">Join the hospital management system</p>
+  </div>
+
+  <div class="card-glass rounded-2xl p-8 shadow-xl">
+    <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+      <div class="mb-5 bg-red-50 border border-red-200 rounded-xl p-4">
+        <% errors.forEach(err => { %>
+          <p class="text-red-700 text-sm flex items-center gap-2">
+            <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+            <%= err.msg %>
+          </p>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <form action="/auth/register" method="POST" class="space-y-4" id="registerForm">
+      <!-- Role selector -->
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">Register As</label>
+        <div class="grid grid-cols-3 gap-2">
+          <% ['patient','doctor','nurse'].forEach(r => { %>
+            <label class="cursor-pointer">
+              <input type="radio" name="role" value="<%= r %>" class="sr-only peer" <%= (typeof role !== 'undefined' && role === r) || r === 'patient' ? 'checked' : '' %> onchange="toggleRoleFields()"/>
+              <div class="peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 border border-slate-200 rounded-xl py-2 text-center text-sm font-medium text-slate-600 transition capitalize hover:border-sky-300">
+                <%= r %>
+              </div>
+            </label>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="col-span-2">
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Full Name</label>
+          <input type="text" name="name" value="<%= typeof name !== 'undefined' ? name : '' %>" required placeholder="John Doe"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm placeholder-slate-400 focus:border-sky-400 transition"/>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+          <input type="email" name="email" value="<%= typeof email !== 'undefined' ? email : '' %>" required placeholder="you@email.com"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm placeholder-slate-400 focus:border-sky-400 transition"/>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Phone</label>
+          <input type="text" name="phone" placeholder="+91 9876543210"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm placeholder-slate-400 focus:border-sky-400 transition"/>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+          <input type="password" name="password" required placeholder="Min. 6 characters"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm placeholder-slate-400 focus:border-sky-400 transition"/>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Confirm Password</label>
+          <input type="password" name="password2" required placeholder="Repeat password"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm placeholder-slate-400 focus:border-sky-400 transition"/>
+        </div>
+      </div>
+
+      <!-- Doctor-specific fields -->
+      <div id="doctorFields" class="hidden space-y-4 border-t border-slate-100 pt-4">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Doctor Details</p>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Specialization</label>
+            <input type="text" name="specialization" placeholder="Cardiology"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm placeholder-slate-400 focus:border-sky-400 transition"/>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Department</label>
+            <input type="text" name="department" placeholder="Cardiac ICU"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm placeholder-slate-400 focus:border-sky-400 transition"/>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Qualification</label>
+            <input type="text" name="qualification" placeholder="MBBS, MD"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm placeholder-slate-400 focus:border-sky-400 transition"/>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Experience (years)</label>
+            <input type="number" name="experience" placeholder="5" min="0"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm placeholder-slate-400 focus:border-sky-400 transition"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nurse-specific fields -->
+      <div id="nurseFields" class="hidden space-y-4 border-t border-slate-100 pt-4">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Nurse Details</p>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Department</label>
+            <input type="text" name="department" placeholder="General Ward"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm placeholder-slate-400 focus:border-sky-400 transition"/>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Shift</label>
+            <select name="shift" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:border-sky-400 transition">
+              <option value="morning">Morning</option>
+              <option value="afternoon">Afternoon</option>
+              <option value="night">Night</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full py-3 bg-sky-600 text-white font-medium rounded-xl hover:bg-sky-700 transition text-sm shadow-md shadow-sky-200 mt-2">
+        Create Account
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-slate-500 mt-5">
+      Already have an account?
+      <a href="/auth/login" class="text-sky-600 font-medium hover:underline">Sign In</a>
+    </p>
+  </div>
+</div>
+
+<script>
+function toggleRoleFields() {
+  const role = document.querySelector('input[name="role"]:checked')?.value;
+  document.getElementById('doctorFields').classList.toggle('hidden', role !== 'doctor');
+  document.getElementById('nurseFields').classList.toggle('hidden', role !== 'nurse');
+}
+toggleRoleFields();
+</script>
